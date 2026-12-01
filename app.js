@@ -5,7 +5,7 @@
    ========================================================= */
 const KONFIG = {
   jahr: 2026,
-  name: 'Silan',
+  name: 'Baby',
   inhalte: 'tage',          // hier liegen die freigeschalteten Türchen (wird hochgeladen)
   entwuerfe: 'entwuerfe',   // deine Entwürfe (nur lokal, nie hochladen)
 };
@@ -277,20 +277,20 @@ function aktualisiere() {
   haustuer.setAttribute('aria-label', heute >= 6 ? 'Haustür – hineingehen' : 'Haustür (öffnet sich an Nikolaus)');
   $('#stern').classList.toggle('leuchtet', heute >= 24);
 
-  const rest = 24 - heute;
+  const tage = (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`;
   $('#countdown').textContent =
     heute < 1 ? 'Ab dem 1. Dezember geht es los' :
-    rest > 0 ? `Noch ${rest} ${rest === 1 ? 'Tag' : 'Tage'} bis Heiligabend` :
-    `Frohe Weihnachten, ${KONFIG.name}`;
+    heute < 19 ? `Noch ${tage(19 - heute)} bis wir knuddeln` :
+    heute === 19 ? 'Guten Flug, Baby ich liebe dich ❤️' :
+    heute < 24 ? `Noch ${tage(24 - heute)} bis Heiligabend` :
+    `Frohe Weihnachten, Baby ❤️`;
 
-  let tipp;
-  if (heute < 1) tipp = 'Bald geht es los ✨';
+  // Drinnen steht unten der Zurück-Knopf, deshalb dort kein Tipp
+  let tipp = '';
+  if (heute < 1) tipp = 'Bald geht es los ❤️';
   else if (szene === 'draussen') {
-    if (heute <= 5) tipp = offen.has(heute) ? 'Bis morgen ✨' : 'Tippe auf das leuchtende Fenster';
-    else tipp = 'Die Haustür ist offen – komm rein';
-  } else {
-    tipp = offen.has(heute) ? 'Bis morgen ✨' : 'Finde das leuchtende Türchen';
-    if (heute >= 24 && offen.has(24)) tipp = 'Frohe Weihnachten ♥';
+    if (heute <= 5) tipp = offen.has(heute) ? '' : 'Tipp aufs Fenster';
+    else tipp = 'Komm rein baby ❤️';
   }
   $('#tipp').textContent = tipp;
 }
@@ -315,8 +315,8 @@ function wackeln(e) {
 }
 
 function schlafen(n) {
-  if (n <= 1) return 'Morgen darfst du hier rein ✨';
-  return `Noch ${n} Mal schlafen ✨`;
+  if (n <= 1) return 'Morgen darfst du hier rein ❤️';
+  return `Noch ${n} Mal schlafen ❤️`;
 }
 
 let beschaeftigt = false;
@@ -326,7 +326,7 @@ async function tuerGeklickt(e) {
   const tag = +e.dataset.tag;
   if (tag > heute) {
     wackeln(e);
-    toast(heute < 1 ? 'Ab dem 1. Dezember ✨' : schlafen(tag - heute));
+    toast(heute < 1 ? 'Ab dem 1. Dezember ❤️' : schlafen(tag - heute));
     return;
   }
   beschaeftigt = true;
@@ -347,7 +347,7 @@ async function reingehen() {
   const tuer = $('#haustuer');
   if (heute < 6) {
     wackeln(tuer);
-    toast(heute < 1 ? 'Die Tür öffnet sich an Nikolaus 🎅' : `Die Tür öffnet sich an Nikolaus 🎅 – ${schlafen(6 - heute).replace(' ✨', '')}`);
+    toast(heute < 1 ? 'Die Tür öffnet sich an Nikolaus 🎅' : `Die Tür öffnet sich an Nikolaus 🎅 – ${schlafen(6 - heute).replace(' ❤️', '')}`);
     return;
   }
   beschaeftigt = true;
@@ -423,12 +423,45 @@ const modal = $('#modal');
 const modalInhalt = $('#modal-inhalt');
 let letzterFokus = null;
 
-function oeffneModal() {
+const karte = $('.modal-karte');
+
+function oeffneModal(ausloeser) {
+  // Das Fenster wächst aus dem angetippten Türchen heraus (und schrumpft beim Schließen dorthin zurück)
+  if (ausloeser) {
+    const r = ausloeser.getBoundingClientRect();
+    karte.style.setProperty('--von-x', `${r.left + r.width / 2 - innerWidth / 2}px`);
+    karte.style.setProperty('--von-y', `${r.top + r.height / 2 - innerHeight / 2}px`);
+  }
   modal.hidden = false;
+  karte.scrollTop = 0;
+  void karte.getBoundingClientRect();
   requestAnimationFrame(() => modal.classList.add('zeigen'));
-  $('.modal-karte').scrollTop = 0;
   setTimeout(() => $('.modal-zu').focus({ preventScroll: true }), 50);
 }
+
+// Nach unten wischen zum Schließen
+(() => {
+  let startY = null, dy = 0;
+  karte.addEventListener('touchstart', (ev) => {
+    startY = karte.scrollTop <= 0 && ev.touches.length === 1 ? ev.touches[0].clientY : null;
+    dy = 0;
+  }, { passive: true });
+  karte.addEventListener('touchmove', (ev) => {
+    if (startY == null) return;
+    dy = ev.touches[0].clientY - startY;
+    if (dy <= 0) { karte.classList.remove('ziehen'); karte.style.transform = ''; return; }
+    ev.preventDefault();
+    karte.classList.add('ziehen');
+    karte.style.transform = `translateY(${dy * 0.8}px)`;
+  }, { passive: false });
+  karte.addEventListener('touchend', () => {
+    if (startY == null) return;
+    startY = null;
+    karte.classList.remove('ziehen');
+    karte.style.transform = '';
+    if (dy > 110) schliesseModal();
+  });
+})();
 function schliesseModal() {
   modal.classList.remove('zeigen');
   modal.querySelectorAll('video, audio').forEach((m) => m.pause());
@@ -455,7 +488,7 @@ async function ladeTag(tag) {
 async function zeigeInhalt(tag, ausloeser) {
   letzterFokus = ausloeser;
   modalInhalt.replaceChildren(el('div', { class: 'laden-anzeige' }, el('span', { class: 'spinner' })));
-  oeffneModal();
+  oeffneModal(ausloeser);
   const ergebnis = await ladeTag(tag);
 
   if (!ergebnis) {
@@ -473,7 +506,6 @@ async function zeigeInhalt(tag, ausloeser) {
   const ctx = { tag, basis, schluessel: `${tag}` };
   modalInhalt.replaceChildren(
     el('header', { class: 'm-kopf' },
-      el('p', { class: 'm-tag', text: `Türchen ${tag}` }),
       el('h2', { id: 'm-titel', text: daten.titel || '' })),
     ...renderBloecke(daten.bloecke || [], ctx),
   );
@@ -530,7 +562,6 @@ const BLOECKE = {
     });
     huelle.append(
       umschlag,
-      el('p', { class: 'umschlag-hinweis', text: 'Tippe auf den Umschlag' }),
       el('div', { class: 'briefpapier' },
         b.anrede && el('p', { text: b.anrede }),
         absaetze(b.text),
@@ -566,18 +597,17 @@ const BLOECKE = {
     const key = `advent-gutschein-${ctx.schluessel}`;
     const eingeloest = speicher.lesen(key, false);
     const karte = el('div', { class: 'gutschein' + (eingeloest ? ' eingeloest' : '') },
-      el('p', { class: 'g-klein', text: b.oben || 'Gutschein' }),
       el('h3', { text: b.titel || '' }),
       b.text && el('p', { class: 'g-text', text: b.text }),
       b.klein && el('p', { class: 'g-fein', text: b.klein }),
       el('div', { class: 'stempel', text: 'eingelöst' }));
     const danach = el('p', { class: 'hinweis-text', text: b.danach || '' });
-    const knopf = el('button', { class: 'knopf', type: 'button', text: eingeloest ? 'Eingelöst ♥' : (b.knopf || 'Jetzt einlösen') });
+    const knopf = el('button', { class: 'knopf', type: 'button', text: eingeloest ? 'Eingelöst ❤️' : (b.knopf || 'Jetzt einlösen') });
     knopf.addEventListener('click', () => {
       if (karte.classList.contains('eingeloest')) return;
       karte.classList.add('eingeloest');
       speicher.schreiben(key, true);
-      knopf.textContent = 'Eingelöst ♥';
+      knopf.textContent = 'Eingelöst ❤️';
       konfettiAn(knopf, 40);
     });
     return el('div', { class: 'b-gutschein' }, karte, knopf, b.danach && danach);
@@ -610,7 +640,7 @@ const BLOECKE = {
       input.disabled = true;
       pruefen.hidden = true;
       if (tippKnopf) tippKnopf.hidden = true;
-      meldung.textContent = b.richtig || 'Richtig! ✨';
+      meldung.textContent = b.richtig || 'Richtig! ❤️';
       if (b.belohnung) {
         belohnung.replaceChildren(...(Array.isArray(b.belohnung)
           ? renderBloecke(b.belohnung, { ...ctx, schluessel: ctx.schluessel + 'b' })
@@ -713,7 +743,7 @@ const BLOECKE = {
         absaetze(g.text)));
       konfettiAn(rad, 50);
       if (gedreht < gewinne.length) { knopf.disabled = false; knopf.textContent = 'Nochmal drehen!'; }
-      else knopf.textContent = 'Alles gewonnen ✨';
+      else knopf.textContent = 'Alles gewonnen ❤️';
     });
     return el('div', { class: 'rad-block' }, rad, knopf, ergebnisse);
   },

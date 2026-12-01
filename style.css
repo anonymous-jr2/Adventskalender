@@ -11,6 +11,12 @@
   --schrift: 'Nunito', system-ui, sans-serif;
   --titel: 'Fraunces', Georgia, serif;
   --hand: 'Caveat', 'Segoe Print', cursive;
+  /* Türchen-Fenster: Nachtglas */
+  --glas: rgba(17, 30, 62, .94);
+  --glas-rand: rgba(214, 180, 98, .55);
+  --hell: #f4ecda;
+  --hell-leise: #b9c3db;
+  --gold-hell: #e9cf8a;
 }
 
 * { box-sizing: border-box; }
@@ -67,13 +73,6 @@ html, body {
   pointer-events: none;
   text-shadow: 0 2px 14px rgba(0, 0, 0, .55);
 }
-.kopf-klein {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: .28em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
 .kopf h1 {
   margin: 4px 0 2px;
   font-family: var(--titel);
@@ -103,17 +102,20 @@ html, body {
 
 .zurueck {
   position: absolute;
-  left: 12px;
-  top: calc(env(safe-area-inset-top) + 12px);
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  transform: translateX(-50%);
   z-index: 4;
   border: 0;
   border-radius: 999px;
-  padding: 8px 14px;
-  background: rgba(8, 16, 36, .6);
-  color: #fff;
-  font: 600 13px var(--schrift);
+  padding: 5px 12px;
+  background: rgba(8, 16, 36, .28);
+  color: rgba(255, 255, 255, .7);
+  font: 600 12px var(--schrift);
+  white-space: nowrap;
   cursor: pointer;
 }
+.zurueck[hidden] { display: none; }
 
 .blitz {
   position: absolute;
@@ -245,48 +247,63 @@ html, body {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  background: var(--creme);
-  color: var(--tinte);
-  border-radius: 22px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
-  transform: translateY(30px) scale(.96);
-  transition: transform .45s cubic-bezier(.3, 1.3, .5, 1);
+  background: var(--glas);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--hell);
+  border: 1px solid var(--glas-rand);
+  border-radius: 20px;
+  box-shadow: 0 0 0 5px rgba(17, 30, 62, .35), 0 30px 80px rgba(0, 0, 0, .55), 0 0 60px rgba(255, 196, 90, .08);
+  opacity: 0;
+  transform: translate(var(--von-x, 0), var(--von-y, 30px)) scale(.12);
+  transition: transform .55s cubic-bezier(.25, 1.15, .4, 1), opacity .3s;
   user-select: text;
   -webkit-user-select: text;
 }
-.modal.zeigen .modal-karte { transform: none; }
+.modal.zeigen .modal-karte { transform: none; opacity: 1; }
+.modal-karte.ziehen { transition: none; }
+.modal-karte::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(214, 180, 98, .18);
+  border-radius: 14px;
+  pointer-events: none;
+}
 .modal-zu {
   position: sticky;
   top: 10px;
   float: right;
   margin: 10px 10px 0 0;
-  width: 38px;
-  height: 38px;
-  border: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--glas-rand);
   border-radius: 50%;
-  background: rgba(43, 33, 24, .08);
-  color: var(--tinte);
-  font-size: 24px;
+  background: rgba(17, 30, 62, .8);
+  color: var(--gold-hell);
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
   z-index: 2;
 }
-.modal-inhalt { padding: 22px 22px 28px; }
-.m-kopf { text-align: center; margin: 4px 0 18px; }
+.modal-inhalt { padding: 26px 22px 30px; }
+.m-kopf { text-align: center; margin: 4px 0 22px; }
 .m-tag {
   margin: 0;
   font-size: 12px;
-  letter-spacing: .25em;
+  letter-spacing: .3em;
   text-transform: uppercase;
-  color: var(--gold-dunkel);
+  color: var(--gold);
   font-weight: 800;
 }
+.m-tag::before, .m-tag::after { content: "❤"; font-size: 9px; letter-spacing: 0; margin: 0 10px; opacity: .7; vertical-align: 2px; }
 .m-kopf h2 {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-family: var(--titel);
   font-weight: 500;
   font-size: 28px;
   line-height: 1.15;
+  color: var(--hell);
 }
 
 .block { margin: 0 0 18px; animation: reinfaden .6s both; animation-delay: calc(var(--i, 0) * .12s + .1s); }
@@ -297,7 +314,8 @@ html, body {
 .b-text p { margin: 0 0 .8em; }
 .b-text p:last-child { margin: 0; }
 .b-text.geheim {
-  background: #14110d;
+  background: #0a0f1d;
+  border: 1px solid rgba(214, 180, 98, .25);
   color: #e9e2cf;
   font-family: 'Courier New', ui-monospace, monospace;
   font-size: 15px;
@@ -311,20 +329,21 @@ html, body {
 
 .knopf {
   display: inline-block;
-  border: 0;
+  border: 1px solid var(--gold);
   border-radius: 999px;
-  padding: 12px 22px;
-  background: var(--rot);
-  color: #fff;
-  font: 800 15px var(--schrift);
+  padding: 10px 22px;
+  background: rgba(255, 207, 107, .08);
+  color: var(--gold-hell);
+  font: 700 15px var(--schrift);
+  letter-spacing: .02em;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 4px 0 #7e2424;
-  transition: transform .1s, box-shadow .1s, opacity .2s;
+  transition: transform .12s, background .2s, opacity .2s;
 }
-.knopf:active { transform: translateY(3px); box-shadow: 0 1px 0 #7e2424; }
-.knopf:disabled { opacity: .55; cursor: default; }
-.knopf.leise { background: transparent; color: var(--tinte-leise); box-shadow: none; text-decoration: underline; padding: 8px 10px; }
+.knopf:hover { background: rgba(255, 207, 107, .16); }
+.knopf:active { transform: scale(.96); }
+.knopf:disabled { opacity: .5; cursor: default; }
+.knopf.leise { border: 0; background: transparent; color: var(--hell-leise); text-decoration: underline; text-underline-offset: 3px; padding: 8px 10px; }
 .mitte { text-align: center; }
 
 /* Brief */
@@ -381,7 +400,7 @@ html, body {
   font: 700 22px var(--hand);
   color: #6a4a22;
 }
-.umschlag-hinweis { margin: 4px 0 0; font-size: 13px; color: var(--tinte-leise); }
+.umschlag-hinweis { margin: 4px 0 0; font-size: 13px; color: var(--hell-leise); }
 .brief.oeffnet .umschlag-klappe { transform: rotateX(180deg); }
 .brief.oeffnet .siegel { opacity: 0; }
 .brief.auf .umschlag, .brief.auf .umschlag-hinweis { display: none; }
@@ -418,7 +437,7 @@ html, body {
 
 .video-rahmen video, .b-audio audio { width: 100%; border-radius: 12px; display: block; background: #000; }
 .b-audio audio { background: transparent; }
-.b-text-klein { font-size: 15px; color: var(--tinte-leise); margin: 8px 0 0; text-align: center; }
+.b-text-klein { font-size: 15px; color: var(--hell-leise); margin: 8px 0 0; text-align: center; }
 
 /* Gutschein */
 .b-gutschein { text-align: center; }
@@ -427,27 +446,29 @@ html, body {
   margin: 0 auto 16px;
   max-width: 360px;
   padding: 24px 26px;
-  background: linear-gradient(135deg, #b83a3a, #8e2328);
-  color: #fff4e2;
-  border-radius: 14px;
+  background: #f1e3c4 linear-gradient(135deg, rgba(255, 255, 255, .4), rgba(120, 80, 20, .12));
+  color: #3a2a14;
+  border-radius: 10px;
+  transform: rotate(-1deg);
   overflow: hidden;
   -webkit-mask: radial-gradient(circle 13px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
                 radial-gradient(circle 13px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 13px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
         radial-gradient(circle 13px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
 }
-.gutschein::after { content: ""; position: absolute; inset: 8px; border: 1.5px dashed rgba(255, 230, 190, .55); border-radius: 9px; pointer-events: none; }
-.g-klein { margin: 0; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-weight: 800; }
-.gutschein h3 { margin: 8px 0; font: 500 28px/1.1 var(--titel); }
+.gutschein::after { content: ""; position: absolute; inset: 8px; border: 1.5px dashed rgba(143, 31, 31, .35); border-radius: 6px; pointer-events: none; }
+.g-klein { margin: 0; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #8f1f1f; font-weight: 800; }
+.gutschein h3 { margin: 6px 0 8px; font: 700 34px/1 var(--hand); color: #2a1e10; }
 .g-text { margin: 0; font-size: 16px; line-height: 1.5; }
-.g-fein { margin: 10px 0 0; font-size: 12px; opacity: .75; }
+.g-fein { margin: 10px 0 0; font-size: 12px; color: #6b5a48; }
 .stempel {
   position: absolute;
   right: 14px; top: 50%;
   padding: 4px 10px;
-  border: 3px solid #ffe08a;
+  border: 3px solid #b0302a;
   border-radius: 8px;
-  color: #ffe08a;
+  color: #b0302a;
+  mix-blend-mode: multiply;
   font: 800 18px var(--schrift);
   text-transform: uppercase;
   letter-spacing: .1em;
@@ -456,7 +477,7 @@ html, body {
   transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .2s;
 }
 .gutschein.eingeloest .stempel { opacity: .95; transform: translateY(-50%) rotate(-14deg) scale(1); }
-.hinweis-text { font-size: 14px; color: var(--tinte-leise); margin: 10px 0 0; }
+.hinweis-text { font-size: 14px; color: var(--hell-leise); margin: 10px 0 0; }
 
 /* Hinweis */
 .hinweis {
@@ -481,40 +502,41 @@ html, body {
 .r-zeile input {
   flex: 1;
   min-width: 0;
-  padding: 12px 16px;
-  border: 2px solid #d9c9a8;
+  padding: 11px 16px;
+  border: 1px solid rgba(214, 180, 98, .45);
   border-radius: 999px;
-  background: #fff;
+  background: rgba(5, 10, 25, .45);
   font: 600 16px var(--schrift);
-  color: var(--tinte);
+  color: var(--hell);
   outline: none;
 }
-.r-zeile input:focus { border-color: var(--gold-dunkel); }
+.r-zeile input::placeholder { color: rgba(185, 195, 219, .6); }
+.r-zeile input:focus { border-color: var(--gold); }
 .raetsel.falsch .r-zeile { animation: wackeln .45s; }
-.raetsel.geloest input { border-color: #3f9a5e; background: #effaf2; }
-.r-meldung { min-height: 1.4em; margin: 10px 0 0; font-weight: 700; }
-.raetsel.geloest .r-meldung { color: #2f7a46; }
+.raetsel.geloest input { border-color: #7fd39a; background: rgba(127, 211, 154, .12); }
+.r-meldung { min-height: 1.4em; margin: 10px 0 0; font-weight: 700; color: var(--hell-leise); }
+.raetsel.geloest .r-meldung { color: #8fe0a8; }
 .r-belohnung { margin-top: 18px; text-align: left; animation: reinfaden .7s both; }
 
 /* Quiz */
 .quiz { text-align: center; }
-.q-zaehler { margin: 0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--tinte-leise); font-weight: 800; }
+.q-zaehler { margin: 0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); font-weight: 800; }
 .q-frage { font: 500 22px/1.3 var(--titel); margin: 8px 0 16px; }
 .q-antworten { display: grid; gap: 10px; margin-bottom: 14px; }
 .q-antwort {
   padding: 13px 16px;
-  border: 2px solid #e3d5b8;
+  border: 1px solid rgba(214, 180, 98, .35);
   border-radius: 14px;
-  background: #fff;
+  background: rgba(255, 255, 255, .04);
   font: 700 16px var(--schrift);
-  color: var(--tinte);
+  color: var(--hell);
   cursor: pointer;
   transition: background .25s, border-color .25s, transform .15s;
 }
 .q-antwort:active { transform: scale(.98); }
-.q-antwort.richtig { background: #e3f6e8; border-color: #3f9a5e; }
-.q-antwort.falsch { background: #fbe4e1; border-color: #c94a3f; animation: wackeln .45s; }
-.q-kommentar { font-size: 15px; color: var(--tinte-leise); margin: 0 0 14px; }
+.q-antwort.richtig { background: rgba(127, 211, 154, .16); border-color: #7fd39a; }
+.q-antwort.falsch { background: rgba(230, 110, 100, .16); border-color: #e66e64; animation: wackeln .45s; }
+.q-kommentar { font-size: 15px; color: var(--hell-leise); margin: 0 0 14px; }
 .q-ergebnis { font: 500 34px var(--titel); margin: 6px 0 10px; }
 
 /* Glücksrad */
@@ -528,16 +550,27 @@ html, body {
   margin-left: -14px;
   border-left: 14px solid transparent;
   border-right: 14px solid transparent;
-  border-top: 30px solid var(--gold-dunkel);
+  border-top: 30px solid var(--gold);
   z-index: 1;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3));
 }
-.rad-gewinn { margin-top: 16px; padding: 16px 18px; background: #fff; border-radius: 14px; box-shadow: 0 6px 18px rgba(60, 40, 10, .12); text-align: left; animation: reinfaden .6s both; }
-.rad-titel { margin: 0 0 6px !important; font: 500 20px var(--titel); color: var(--rot); }
+.rad-gewinn {
+  margin-top: 18px;
+  padding: 18px 20px;
+  background: #efe1c2 linear-gradient(135deg, rgba(255, 255, 255, .35), rgba(120, 80, 20, .1));
+  color: #3a2a14;
+  border-radius: 3px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .3);
+  text-align: left;
+  transform: rotate(-1deg);
+  animation: reinfaden .6s both;
+}
+.rad-gewinn:nth-child(even) { transform: rotate(1.2deg); }
+.rad-titel { margin: 0 0 6px !important; font: 700 26px/1.1 var(--hand); color: #8f1f1f; }
 .rad-gewinn p { margin: 0 0 .5em; line-height: 1.5; }
 
 .laden-anzeige { display: flex; justify-content: center; padding: 40px 0; }
-.spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #e8dcc3; border-top-color: var(--rot); animation: drehen .8s linear infinite; }
+.spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(214, 180, 98, .2); border-top-color: var(--gold); animation: drehen .8s linear infinite; }
 @keyframes drehen { to { transform: rotate(360deg); } }
 .leer { text-align: center; padding: 10px 0 6px; }
 .leer .gross { font-size: 54px; margin: 0; }
