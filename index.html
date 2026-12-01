@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1730">
+<meta name="robots" content="noindex, nofollow">
+<title>Dezember für Silan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ DRAUSSEN: Haus mit 5 Fenstern ============ -->
+  <svg id="szene-draussen" class="szene aktiv" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid meet" aria-label="Ein verschneites Haus bei Nacht">
+    <defs>
+      <linearGradient id="himmel" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="700">
+        <stop offset="0" stop-color="#030817"/>
+        <stop offset=".6" stop-color="#0f2350"/>
+        <stop offset="1" stop-color="#2d4479"/>
+      </linearGradient>
+      <radialGradient id="mondschein">
+        <stop offset="0" stop-color="#fff6d8" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="fensterlicht" cx=".5" cy=".55" r=".75">
+        <stop offset="0" stop-color="#fff1c4"/>
+        <stop offset=".55" stop-color="#ffc561"/>
+        <stop offset="1" stop-color="#e3832b"/>
+      </radialGradient>
+      <radialGradient id="glow">
+        <stop offset="0" stop-color="#ffd47a" stop-opacity=".85"/>
+        <stop offset=".45" stop-color="#ffc35a" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#ffc35a" stop-opacity="0"/>
+      </radialGradient>
+      <g id="tanne">
+        <rect x="-4" y="-12" width="8" height="14" fill="#2b1d16"/>
+        <polygon points="0,-92 22,-52 -22,-52" fill="#14284d"/>
+        <polygon points="0,-72 29,-30 -29,-30" fill="#14284d"/>
+        <polygon points="0,-50 35,-8 -35,-8" fill="#14284d"/>
+        <polygon points="0,-92 9,-76 3,-79 -3,-75 -9,-77" fill="#eef4ff"/>
+        <polygon points="0,-72 11,-56 4,-59 -2,-55 -11,-57" fill="#eef4ff"/>
+        <polygon points="0,-50 13,-32 4,-35 -3,-31 -13,-33" fill="#eef4ff"/>
+      </g>
+    </defs>
+
+    <rect x="-2000" y="-2000" width="4400" height="2800" fill="url(#himmel)"/>
+    <g id="sterne"></g>
+    <circle cx="322" cy="108" r="95" fill="url(#mondschein)"/>
+    <circle cx="322" cy="108" r="27" fill="#fff6dc"/>
+    <circle cx="331" cy="100" r="25" fill="#0f2350" opacity=".18"/>
+
+    <!-- Hügel -->
+    <path d="M-2000 640 Q-300 560 60 600 Q180 612 260 585 Q420 540 2400 610 V2000 H-2000Z" fill="#b9c8e6"/>
+    <g opacity=".9">
+      <use href="#tanne" transform="translate(-60 650) scale(1.2)"/>
+      <use href="#tanne" transform="translate(22 640) scale(1.05)"/>
+      <use href="#tanne" transform="translate(52 662) scale(.75)"/>
+      <use href="#tanne" transform="translate(352 642) scale(1.15)"/>
+      <use href="#tanne" transform="translate(382 664) scale(.8)"/>
+      <use href="#tanne" transform="translate(460 645) scale(1.25)"/>
+    </g>
+    <path d="M-2000 688 Q100 668 200 676 Q300 684 2400 690 V2000 H-2000Z" fill="#eef3ff"/>
+    <path d="M168 690 L232 690 L270 900 L130 900Z" fill="#dbe5f7"/>
+
+    <!-- Schornstein + Rauch -->
+    <rect x="262" y="238" width="32" height="70" fill="#6e3226"/>
+    <rect x="258" y="232" width="40" height="10" rx="3" fill="#f4f8ff"/>
+    <g class="rauch-gruppe" fill="#c7d3ec">
+      <circle class="rauch" cx="278" cy="222" r="8"/>
+      <circle class="rauch r2" cx="278" cy="222" r="8"/>
+      <circle class="rauch r3" cx="278" cy="222" r="8"/>
+    </g>
+
+    <!-- Hauswand -->
+    <rect x="70" y="362" width="260" height="328" fill="#a3433a"/>
+    <g stroke="#8a352e" stroke-width="1.5" opacity=".7">
+      <path d="M70 392H330M70 422H330M70 452H330M70 482H330M70 512H330M70 542H330M70 572H330M70 602H330M70 632H330M70 662H330"/>
+    </g>
+    <rect x="70" y="362" width="8" height="328" fill="#f2ede2"/>
+    <rect x="322" y="362" width="8" height="328" fill="#f2ede2"/>
+
+    <!-- Dach -->
+    <polygon points="200,214 364,374 36,374" fill="#4d2626"/>
+    <polygon points="200,240 330,370 70,370" fill="#a3433a"/>
+    <g stroke="#8a352e" stroke-width="1.5" opacity=".7"><path d="M150 320H250M118 352H282"/></g>
+    <path d="M200 204 L372 372 Q366 384 356 378 L200 228 L44 378 Q34 384 28 372 Z" fill="#f4f8ff"/>
+    <path d="M60 368 q6 14 12 0 M110 320 q5 12 10 0 M290 320 q5 12 10 0 M330 360 q6 14 12 0" fill="#f4f8ff"/>
+    <g id="lichter"></g>
+
+    <!-- Büsche -->
+    <ellipse cx="62" cy="688" rx="30" ry="16" fill="#1a3358"/>
+    <ellipse cx="62" cy="678" rx="24" ry="8" fill="#eef4ff"/>
+    <ellipse cx="338" cy="688" rx="30" ry="16" fill="#1a3358"/>
+    <ellipse cx="338" cy="678" rx="24" ry="8" fill="#eef4ff"/>
+
+    <!-- Haustür (öffnet sich an Nikolaus) -->
+    <g id="haustuer" class="haustuer" transform="translate(200 625)" tabindex="0" role="button" aria-label="Haustür">
+      <rect class="glow" x="-75" y="-100" width="150" height="180" fill="url(#glow)"/>
+      <path d="M-39 65 V-38 a39 32 0 0 1 78 0 V65z" fill="#f2ede2"/>
+      <path class="innenlicht" d="M-32 65 V-36 a32 26 0 0 1 64 0 V65z" fill="#ffcf73"/>
+      <g class="tuerblatt">
+        <path d="M-32 65 V-36 a32 26 0 0 1 64 0 V65z" fill="#2c5240"/>
+        <rect x="-24" y="2" width="20" height="50" rx="3" fill="none" stroke="#21402f" stroke-width="3"/>
+        <rect x="4" y="2" width="20" height="50" rx="3" fill="none" stroke="#21402f" stroke-width="3"/>
+        <circle cx="23" cy="-6" r="3.5" fill="#e3b958"/>
+        <circle cy="-28" r="15" fill="none" stroke="#2f7a4a" stroke-width="8"/>
+        <circle cy="-28" r="15" fill="none" stroke="#3f9a5e" stroke-width="3" stroke-dasharray="3 4"/>
+        <circle cx="-9" cy="-38" r="2.4" fill="#e04848"/><circle cx="11" cy="-20" r="2.4" fill="#e04848"/><circle cx="12" cy="-36" r="2.4" fill="#e04848"/>
+        <path d="M0 -14 l-9 9 M0 -14 l9 9" stroke="#c93434" stroke-width="3.5" stroke-linecap="round"/>
+        <text class="nummer" y="-21" font-size="18">6</text>
+      </g>
+      <rect x="-46" y="62" width="92" height="9" rx="4" fill="#f7faff"/>
+      <rect class="treffer" x="-46" y="-78" width="92" height="152"/>
+    </g>
+
+    <g id="tueren-draussen"></g>
+  </svg>
+
+  <!-- ============ DRINNEN: Wohnzimmer mit Türchen 6–24 ============ -->
+  <svg id="szene-drinnen" class="szene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid meet" aria-label="Ein gemütliches Wohnzimmer mit Kamin und Weihnachtsbaum">
+    <defs>
+      <linearGradient id="wand" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="650">
+        <stop offset="0" stop-color="#14241d"/>
+        <stop offset="1" stop-color="#2c4a3a"/>
+      </linearGradient>
+      <pattern id="tapete" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M22 10 l4 12 -4 12 -4 -12z" fill="#fff" opacity=".05"/>
+        <circle cx="0" cy="0" r="2" fill="#fff" opacity=".05"/>
+        <circle cx="44" cy="44" r="2" fill="#fff" opacity=".05"/>
+      </pattern>
+      <linearGradient id="boden" gradientUnits="userSpaceOnUse" x1="0" y1="650" x2="0" y2="900">
+        <stop offset="0" stop-color="#6e4627"/>
+        <stop offset="1" stop-color="#3a2414"/>
+      </linearGradient>
+      <pattern id="ziegel" width="28" height="16" patternUnits="userSpaceOnUse">
+        <rect width="28" height="16" fill="#86463a"/>
+        <path d="M0 .5H28M0 8.5H28M.5 0V8M14.5 8V16" stroke="#6b3329" stroke-width="1.4"/>
+      </pattern>
+      <radialGradient id="feuerschein">
+        <stop offset="0" stop-color="#ffb347" stop-opacity=".5"/>
+        <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="kugelglanz" cx=".35" cy=".3" r=".75">
+        <stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+        <stop offset=".35" stop-color="#fff" stop-opacity=".08"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".3"/>
+      </radialGradient>
+      <linearGradient id="nachtfenster" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#081430"/>
+        <stop offset="1" stop-color="#2b4378"/>
+      </linearGradient>
+      <radialGradient id="glow2">
+        <stop offset="0" stop-color="#ffd47a" stop-opacity=".85"/>
+        <stop offset=".45" stop-color="#ffc35a" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#ffc35a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <rect x="-2000" y="-2000" width="4400" height="2650" fill="url(#wand)"/>
+    <rect x="-2000" y="-2000" width="4400" height="2650" fill="url(#tapete)"/>
+    <rect x="-2000" y="640" width="4400" height="12" fill="#1a120b"/>
+    <rect x="-2000" y="650" width="4400" height="2000" fill="url(#boden)"/>
+    <path d="M-2000 690H2400M-2000 736H2400M-2000 790H2400" stroke="#2a190d" stroke-width="1.2" opacity=".6"/>
+
+    <!-- Fenster mit Schneenacht -->
+    <rect x="28" y="112" width="134" height="150" rx="4" fill="#efe6d4"/>
+    <rect x="36" y="120" width="118" height="134" fill="url(#nachtfenster)"/>
+    <circle cx="125" cy="148" r="12" fill="#fff6dc"/>
+    <g fill="#fff" opacity=".85">
+      <circle cx="50" cy="140" r="1.6"/><circle cx="78" cy="160" r="1.2"/><circle cx="104" cy="182" r="1.8"/><circle cx="60" cy="200" r="1.4"/><circle cx="140" cy="196" r="1.5"/><circle cx="88" cy="226" r="1.3"/><circle cx="130" cy="232" r="1.7"/><circle cx="46" cy="236" r="1.2"/>
+    </g>
+    <path d="M36 246 Q70 232 100 242 T154 238 V254 H36Z" fill="#e8f0ff"/>
+    <path d="M95 120V254M36 187H154" stroke="#efe6d4" stroke-width="5"/>
+    <rect x="22" y="258" width="146" height="9" rx="3" fill="#d9ccb2"/>
+    <path d="M14 104 H176" stroke="#5b3a22" stroke-width="5" stroke-linecap="round"/>
+    <path d="M18 106 Q40 180 22 270 L10 270 L10 106Z" fill="#8e2a2f"/>
+    <path d="M172 106 Q150 180 168 270 L180 270 L180 106Z" fill="#8e2a2f"/>
+
+    <!-- Girlande -->
+    <path d="M-30 64 Q100 110 200 70 Q300 110 430 64" fill="none" stroke="#2f6b46" stroke-width="9" stroke-linecap="round"/>
+    <g id="girlandenlichter"></g>
+
+    <!-- Kamin -->
+    <circle cx="102" cy="600" r="150" fill="url(#feuerschein)" class="feuerschein"/>
+    <rect x="18" y="478" width="170" height="172" fill="url(#ziegel)"/>
+    <path d="M50 650 V568 Q102 520 154 568 V650Z" fill="#170c07"/>
+    <g transform="translate(102 640)">
+      <rect x="-34" y="-8" width="68" height="10" rx="5" fill="#5a3520" transform="rotate(-6)"/>
+      <rect x="-30" y="-6" width="60" height="10" rx="5" fill="#6d4228" transform="rotate(8)"/>
+      <path class="flamme" d="M-24 -6 Q-30 -40 -8 -62 Q-12 -38 0 -30 Q4 -56 16 -66 Q14 -40 26 -28 Q30 -14 24 -6Z" fill="#ff8a2a"/>
+      <path class="flamme f2" d="M-14 -6 Q-18 -30 -2 -46 Q0 -28 8 -24 Q12 -40 18 -46 Q20 -22 16 -6Z" fill="#ffc94d"/>
+      <path class="flamme f3" d="M-6 -6 Q-8 -20 2 -30 Q6 -18 10 -6Z" fill="#fff0b3"/>
+    </g>
+    <rect x="6" y="463" width="194" height="17" rx="3" fill="#5b3a22"/>
+    <rect x="4" y="645" width="198" height="12" rx="2" fill="#4a3226"/>
+    <!-- Kerzen auf dem Sims -->
+    <g>
+      <rect x="20" y="430" width="10" height="33" rx="2" fill="#f3ead6"/>
+      <path class="kerze" d="M25 420 q5 6 0 10 q-5 -4 0 -10z" fill="#ffd36b"/>
+      <rect x="178" y="438" width="10" height="25" rx="2" fill="#f3ead6"/>
+      <path class="kerze k2" d="M183 428 q5 6 0 10 q-5 -4 0 -10z" fill="#ffd36b"/>
+    </g>
+
+    <!-- Teppich + Baum -->
+    <ellipse cx="285" cy="716" rx="128" ry="34" fill="#6e1f28"/>
+    <ellipse cx="285" cy="716" rx="116" ry="27" fill="none" stroke="#c99a4a" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>
+    <rect x="272" y="640" width="26" height="54" fill="#4a2f1c"/>
+    <g fill="#1d5a3c">
+      <path d="M285 400 L397 660 Q285 640 173 660 Z"/>
+      <path d="M285 320 L383 540 Q285 524 187 540 Z"/>
+      <path d="M285 240 L360 430 Q285 416 210 430 Z"/>
+      <path d="M285 175 L337 330 Q285 318 233 330 Z"/>
+    </g>
+    <g fill="#174a31" opacity=".9">
+      <path d="M285 400 L397 660 Q340 650 300 656 Z"/>
+      <path d="M285 320 L383 540 Q340 530 300 534 Z"/>
+      <path d="M285 240 L360 430 Q330 422 298 424 Z"/>
+      <path d="M285 175 L337 330 Q312 324 293 325 Z"/>
+    </g>
+    <g fill="none" stroke="#e6c15e" stroke-width="1.6" opacity=".55">
+      <path d="M248 285 Q285 300 322 278"/>
+      <path d="M222 378 Q285 398 350 372"/>
+      <path d="M200 470 Q285 492 372 462"/>
+      <path d="M186 566 Q285 590 390 556"/>
+    </g>
+    <g id="baumlichter"></g>
+    <polygon id="stern" class="stern" points="285,140 292,158 311,158 296,170 302,189 285,177 268,189 274,170 259,158 278,158" fill="#f6cf55" stroke="#d9a62c" stroke-width="1.5"/>
+
+    <!-- kleine Deko-Geschenke -->
+    <rect x="178" y="700" width="38" height="34" rx="3" fill="#2f5f9e"/>
+    <rect x="193" y="700" width="8" height="34" fill="#e8eef9"/>
+    <rect x="352" y="704" width="36" height="30" rx="3" fill="#2f7a55"/>
+    <rect x="352" y="715" width="36" height="7" fill="#f2c55a"/>
+
+    <g id="tueren-drinnen"></g>
+  </svg>
+
+  <canvas id="schnee" aria-hidden="true"></canvas>
+
+  <header class="kopf">
+    <p class="kopf-klein">Dezember für dich</p>
+    <h1>24 kleine Momente für Silan</h1>
+    <p class="countdown" id="countdown"></p>
+  </header>
+
+  <button id="zurueck" class="zurueck" type="button" hidden>← nach draußen</button>
+  <p class="tipp" id="tipp" aria-live="polite"></p>
+  <div id="blitz" class="blitz" aria-hidden="true"></div>
+</div>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-titel">
+  <div class="modal-karte">
+    <button class="modal-zu" type="button" aria-label="Schließen">×</button>
+    <div class="modal-inhalt" id="modal-inhalt"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<div id="konfetti" class="konfetti-ebene" aria-hidden="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
