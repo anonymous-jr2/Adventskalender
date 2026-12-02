@@ -65,12 +65,3 @@ Tipps:
 - Fotos vorher verkleinern (ca. 1200 px breit), Videos kurz halten (unter ~25 MB).
 - Rätsel-Lösungen in der JSON sind nach dem Freischalten im Quelltext sichtbar. Wer sucht, findet sie also.
 
-## Online stellen (einmalig)
-
-1. Auf GitHub ein neues Repository anlegen (z. B. `dezember`), **ohne** README.
-2. Im Ordner:
-   ```bash
-   git init -b main && git add . && git commit -m "Adventskalender" && git remote add origin https://github.com/DEINNAME/dezember.git && git push -u origin main
-   ```
-3. Auf GitHub: Settings → Pages → Branch `main`, Ordner `/ (root)` → Save.
-4. Nach 1–2 Minuten ist die Seite unter `https://DEINNAME.github.io/dezember/` erreichbar.
