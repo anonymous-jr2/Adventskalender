@@ -704,7 +704,8 @@ const BLOECKE = {
     return box;
   },
 
-  gluecksrad(b) {
+  gluecksrad(b, ctx) {
+    const key = `advent-rad-${ctx.schluessel}`;
     const felder = b.felder || [];
     const n = felder.length || 1;
     const gewinne = (b.gewinne || []).map((g) => ({
@@ -728,23 +729,44 @@ const BLOECKE = {
     const ergebnisse = el('div', { 'aria-live': 'polite' });
     let winkel = 0, gedreht = 0;
     const knopf = el('button', { class: 'knopf', type: 'button', text: b.knopf || 'Drehen!' });
+    const zielWinkel = (g) => (360 - (g.index + 0.5) * seg + 360) % 360;
+    const zeigeGewinn = (nr) => {
+      const g = gewinne[nr - 1];
+      ergebnisse.append(el('div', { class: 'rad-gewinn' },
+        el('p', { class: 'rad-titel', text: `${gewinne.length > 1 ? `Überraschung ${nr}: ` : ''}${felder[g.index]}` }),
+        absaetze(g.text)));
+    };
+    const knopfStand = () => {
+      if (gedreht < gewinne.length) { knopf.disabled = false; if (gedreht > 0) knopf.textContent = 'Nochmal drehen!'; }
+      else { knopf.disabled = true; knopf.textContent = 'Alles gewonnen ❤️'; }
+    };
+
     knopf.addEventListener('click', async () => {
       if (gedreht >= gewinne.length) return;
       knopf.disabled = true;
       const g = gewinne[gedreht];
-      const ziel = (360 - (g.index + 0.5) * seg + 360) % 360;
+      // Sofort speichern: Schließt sie das Türchen mitten im Drehen, zählt der Dreh trotzdem
+      speicher.schreiben(key, gedreht + 1);
       const aktuell = ((winkel % 360) + 360) % 360;
-      winkel += 360 * 5 + ((ziel - aktuell + 360) % 360) + (Math.random() - 0.5) * seg * 0.5;
+      winkel += 360 * 5 + ((zielWinkel(g) - aktuell + 360) % 360) + (Math.random() - 0.5) * seg * 0.5;
       scheibe.style.transform = `rotate(${winkel}deg)`;
       await warte(4400);
       gedreht++;
-      ergebnisse.append(el('div', { class: 'rad-gewinn' },
-        el('p', { class: 'rad-titel', text: `${gewinne.length > 1 ? `Überraschung ${gedreht}: ` : ''}${felder[g.index]}` }),
-        absaetze(g.text)));
+      zeigeGewinn(gedreht);
       konfettiAn(rad, 50);
-      if (gedreht < gewinne.length) { knopf.disabled = false; knopf.textContent = 'Nochmal drehen!'; }
-      else knopf.textContent = 'Alles gewonnen ❤️';
+      knopfStand();
     });
+
+    // Beim Wiederöffnen: bisherige Gewinne ohne Animation wiederherstellen
+    gedreht = Math.min(Math.max(0, parseInt(speicher.lesen(key, 0), 10) || 0), gewinne.length);
+    if (gedreht > 0) {
+      for (let nr = 1; nr <= gedreht; nr++) zeigeGewinn(nr);
+      winkel = zielWinkel(gewinne[gedreht - 1]);
+      scheibe.style.transition = 'none';
+      scheibe.style.transform = `rotate(${winkel}deg)`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { scheibe.style.transition = ''; }));
+    }
+    knopfStand();
     return el('div', { class: 'rad-block' }, rad, knopf, ergebnisse);
   },
 };
