@@ -63,7 +63,7 @@ const LOKAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 function berechneHeute() {
   // ?tag=… funktioniert nur lokal, damit online niemand vorspulen kann
   if (LOKAL && params.has('tag')) return Math.max(0, Math.min(24, parseInt(params.get('tag'), 10) || 0));
-  const d = new Date();
+  const d = new Date(Date.now() - 4 * 60 * 60 * 1000); // 4 Uhr morgens ist der Tag schon da
   if (d < new Date(KONFIG.jahr, 11, 1)) return 0;
   if (d.getFullYear() === KONFIG.jahr && d.getMonth() === 11) return Math.min(d.getDate(), 24);
   return 24;
