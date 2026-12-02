@@ -65,10 +65,62 @@ html, body {
 }
 #schnee.weg { opacity: 0; }
 
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 52%, transparent 55%, rgba(2, 4, 14, .55) 100%);
+}
+
+.lampenschein { animation: lampe 4s ease-in-out infinite; }
+.lampenschein.l2 { animation-delay: -1.7s; }
+@keyframes lampe { 0%, 100% { opacity: 1; } 45% { opacity: .82; } 50% { opacity: .95; } }
+
+.flocke { fill: #fff; opacity: .8; animation: flocke 7s linear infinite; }
+@keyframes flocke { from { transform: translate(0, 0); } to { transform: translate(8px, 160px); } }
+
+.spalt { opacity: .45; stroke-width: 1px; transition: opacity .3s; }
+.offen .spalt { opacity: 0; }
+
+/* Heutiges Türchen: Licht scheint durch die Lamellen */
+.lamellen { opacity: 0; transition: opacity .4s; pointer-events: none; }
+.tuer.heute .lamellen { opacity: 1; animation: lamellen 2.2s ease-in-out infinite; }
+.tuer.verfuegbar .lamellen { opacity: .35; }
+.tuer.heute .spalt { opacity: 1; stroke-width: 2px; }
+@keyframes lamellen { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+
+/* Fortschritt: Deko erscheint mit der Zahl geöffneter Türchen */
+.fortschritt { opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+.fortschritt.da { opacity: 1; }
+.birne.aus { fill: #3b3a44 !important; animation: none; opacity: .85; }
+
+/* Sternschnuppe und Flugzeug */
+.sternschnuppe { opacity: 0; animation: schnuppe 13s linear infinite 4s; }
+@keyframes schnuppe {
+  0% { transform: translate(80px, 30px); opacity: 0; }
+  1% { opacity: 1; }
+  6% { transform: translate(250px, 90px); opacity: 0; }
+  100% { transform: translate(250px, 90px); opacity: 0; }
+}
+.flugzeug-bahn { animation: flug 22s linear infinite; }
+@keyframes flug { from { transform: translate(-160px, 175px) scale(1.7); } to { transform: translate(580px, 95px) scale(1.7); } }
+.blink-rot { animation: blinken 1.2s steps(1) infinite; }
+.blink-weiss { animation: blinken 1.2s steps(1) infinite .6s; }
+@keyframes blinken { 50% { opacity: 0; } }
+
+/* Drinnen: Bilderrahmen */
+#bilderrahmen { cursor: default; }
+#bilderrahmen.hat-bild { cursor: pointer; }
+.geschenk.gesperrt .beweg { filter: none !important; }
+.glanz { animation: glanz 3s ease-in-out infinite; }
+.glanz.g2 { animation-delay: -1.4s; }
+@keyframes glanz { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 1; } }
+
 .kopf {
   position: absolute;
   top: 0; left: 0; right: 0;
-  padding: calc(env(safe-area-inset-top) + 16px) 16px 0;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px 26px;
+  background: linear-gradient(rgba(4, 3, 10, .55), rgba(4, 3, 10, .25) 60%, transparent);
   text-align: center;
   pointer-events: none;
   text-shadow: 0 2px 14px rgba(0, 0, 0, .55);
@@ -147,6 +199,15 @@ html, body {
 .flamme { transform-box: fill-box; transform-origin: 50% 100%; animation: flackern 1.1s ease-in-out infinite alternate; }
 .flamme.f2 { animation-duration: .8s; animation-delay: -.3s; }
 .flamme.f3 { animation-duration: .6s; animation-delay: -.2s; }
+.flamme.f4 { animation-duration: .95s; animation-delay: -.5s; }
+.funke { animation: funke 2.4s ease-out infinite; opacity: 0; }
+.funke.s2 { animation-delay: .9s; }
+.funke.s3 { animation-delay: 1.6s; }
+@keyframes funke {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(6px, -50px); opacity: 0; }
+}
 @keyframes flackern {
   0% { transform: scale(1, 1) skewX(0); }
   50% { transform: scale(.94, 1.08) skewX(3deg); }
@@ -211,7 +272,8 @@ html, body {
 .haustuer.auf .tuerblatt { transform: scaleX(.12); }
 
 /* Objekte drinnen */
-.drinnen-obj.gesperrt .beweg { opacity: .55; }
+.drinnen-obj.gesperrt .beweg, .drinnen-obj.verfuegbar .beweg { filter: url(#gedimmt); transition: filter .6s; }
+.drinnen-obj.offen .glow { opacity: .75; }
 .kugel .beweg { transform-origin: 50% 0%; }
 .kugel.heute .beweg, .socke.heute .beweg, .schlittschuhe.heute .beweg { animation: schwingen 2.4s ease-in-out infinite; }
 .socke .beweg, .schlittschuhe .beweg { transform-origin: 50% 0%; }
@@ -614,3 +676,10 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Geöffnete Fenster: Nummer klein in die Ecke, damit der Papierstern frei hängt */
+.fenster .nummer { transform-box: fill-box; transform-origin: center; transition: fill .5s, transform .6s; }
+.fenster.offen .nummer { transform: translate(-15px, -10px) scale(.6); }
+
+/* Klassischer Baumschmuck: helle Kugeln (Gold/Silber) mit dunkler Nummer */
+.kugel .nummer.hell { fill: #4a2e10; stroke: rgba(255, 255, 255, .5); }

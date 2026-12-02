@@ -70,19 +70,27 @@ function berechneHeute() {
 }
 let heute = berechneHeute();
 const offen = new Set(speicher.lesen('advent-offen', []));
+// Nur lokal zum Testen: ?offen=12 tut so, als wären die Türchen 1–12 schon geöffnet
+if (LOKAL && params.has('offen')) {
+  const bis = parseInt(params.get('offen'), 10) || 0;
+  offen.clear();
+  for (let t = 1; t <= bis; t++) offen.add(t);
+}
 function merkeOffen(tag) { offen.add(tag); speicher.schreiben('advent-offen', [...offen]); }
 
 /* =========================================================
    Szene aufbauen
    ========================================================= */
-const FARBEN_KUGEL = ['#c8372f', '#d9961e', '#2e6fc4', '#9b3fa0', '#1f8a6a', '#c0563a', '#3a52b8'];
+// Klassisch: Rot, Gold, Silber (Nummer auf hellen Kugeln dunkel)
+const FARBEN_KUGEL = [['#b3202a', false], ['#d4a437', true], ['#c3c7cf', true], ['#8c1a22', false]];
 
 const DRAUSSEN = [
-  { tag: 1, typ: 'fenster', x: 120, y: 582 },
-  { tag: 2, typ: 'fenster', x: 280, y: 582 },
-  { tag: 3, typ: 'fenster', x: 132, y: 445 },
-  { tag: 4, typ: 'fenster', x: 268, y: 445 },
-  { tag: 5, typ: 'rund', x: 200, y: 300 },
+  // s = Größe; die Fenster neben der Tür sind kleiner, damit offene Läden nicht in die Tür ragen
+  { tag: 1, typ: 'fenster', x: 92, y: 600, s: 0.78 },
+  { tag: 2, typ: 'fenster', x: 308, y: 600, s: 0.78 },
+  { tag: 3, typ: 'fenster', x: 125, y: 470, s: 0.84 },
+  { tag: 4, typ: 'fenster', x: 275, y: 470, s: 0.84 },
+  { tag: 5, typ: 'fenster', x: 200, y: 350, s: 0.6 },
 ];
 
 const KUGEL_REIHEN = [
@@ -91,17 +99,26 @@ const KUGEL_REIHEN = [
   { y: 495, x: [222, 264, 306, 348] },
   { y: 600, x: [201, 243, 285, 327, 369] },
 ];
-const DRINNEN = [{ tag: 6, typ: 'stiefel', x: 62, y: 700 }];
+const DRINNEN = [{ tag: 6, typ: 'stiefel', x: 178, y: 678, s: 0.9 }];
+// Kleine Verschiebungen und Größenunterschiede, damit die Kugeln nicht wie ein Raster hängen
+const KUGEL_VERSATZ = [
+  [-3, 4, 1], [4, -6, 0.9],
+  [-2, 6, 1.05], [3, -8, 0.92], [-1, 5, 1],
+  [3, -4, 0.95], [-4, 9, 1.08], [5, -5, 0.9], [-2, 7, 1],
+  [14, -4, 1], [-3, 8, 0.92], [2, -3, 1.08], [-6, 6, 0.95], [-16, -4, 0.95],
+];
 let kugelTag = 7;
 KUGEL_REIHEN.forEach((r) => r.x.forEach((x) => {
-  DRINNEN.push({ tag: kugelTag, typ: 'kugel', x, y: r.y, farbe: FARBEN_KUGEL[kugelTag % FARBEN_KUGEL.length] });
+  const [dx, dy, s] = KUGEL_VERSATZ[kugelTag - 7];
+  const [farbe, hell] = FARBEN_KUGEL[kugelTag % FARBEN_KUGEL.length];
+  DRINNEN.push({ tag: kugelTag, typ: 'kugel', x: x + dx + 16, y: r.y + dy, s, farbe, hell });
   kugelTag++;
 }));
 DRINNEN.push(
-  { tag: 21, typ: 'schlittschuhe', x: 100, y: 285 },
-  { tag: 22, typ: 'socke', x: 58, y: 480, farbe: '#b83a3a' },
-  { tag: 23, typ: 'socke', x: 146, y: 480, farbe: '#2f6b4f' },
-  { tag: 24, typ: 'geschenk', x: 285, y: 704 },
+  { tag: 21, typ: 'schlittschuhe', x: 32, y: 280, s: 0.72 },
+  { tag: 22, typ: 'socke', x: 58, y: 480, s: 0.78, farbe: '#b83a3a' },
+  { tag: 23, typ: 'socke', x: 146, y: 480, s: 0.78, farbe: '#2f6b4f' },
+  { tag: 24, typ: 'geschenk', x: 282, y: 712, s: 1.12 },
 );
 
 const ZEICHNEN = {
@@ -109,23 +126,23 @@ const ZEICHNEN = {
     <rect class="glow" x="-62" y="-64" width="124" height="128" fill="url(#glow)"/>
     <g class="beweg">
       <rect x="-36" y="-44" width="72" height="88" rx="5" fill="#f2ede2"/>
-      <rect x="-30" y="-38" width="60" height="76" fill="#16223f"/>
+      <rect x="-36" y="-44" width="72" height="5" fill="#05081a" opacity=".25"/>
+      <rect x="-30" y="-38" width="60" height="76" fill="#3a2618"/>
       <rect class="licht" x="-30" y="-38" width="60" height="76" fill="url(#fensterlicht)"/>
-      <g class="licht">
-        <rect x="-4" y="12" width="8" height="20" rx="1.5" fill="#fff8e6"/>
-        <path d="M0 2 q5 6 0 10 q-5 -4 0 -10z" fill="#ff9d2e"/>
-      </g>
-      <path d="M0 -38V38M-30 0H30" stroke="#f2ede2" stroke-width="4"/>
+      <path d="M0 -38V38M-30 0H30" stroke="#f2ede2" stroke-width="3.5"/>
       <g class="laden laden-l">
-        <rect x="-30" y="-38" width="30" height="76" fill="#294770" stroke="#1b2f4f" stroke-width="1.5"/>
-        <path d="M-26 -28h22M-26 -18h22M-26 -8h22M-26 2h22M-26 12h22M-26 22h22M-26 32h22" stroke="#1b2f4f" stroke-width="1.5"/>
+        <rect x="-30" y="-38" width="30" height="76" fill="#2f5a45" stroke="#1d3a2b" stroke-width="1.5"/>
+        <path d="M-26 -28h22M-26 -18h22M-26 -8h22M-26 2h22M-26 12h22M-26 22h22M-26 32h22" stroke="#1d3a2b" stroke-width="1.5"/>
+        <path class="lamellen" d="M-26 -26h22M-26 -16h22M-26 -6h22M-26 4h22M-26 14h22M-26 24h22M-26 34h22" stroke="#ffd27a" stroke-width="1.6"/>
       </g>
       <g class="laden laden-r">
-        <rect x="0" y="-38" width="30" height="76" fill="#294770" stroke="#1b2f4f" stroke-width="1.5"/>
-        <path d="M4 -28h22M4 -18h22M4 -8h22M4 2h22M4 12h22M4 22h22M4 32h22" stroke="#1b2f4f" stroke-width="1.5"/>
+        <rect x="0" y="-38" width="30" height="76" fill="#2f5a45" stroke="#1d3a2b" stroke-width="1.5"/>
+        <path d="M4 -28h22M4 -18h22M4 -8h22M4 2h22M4 12h22M4 22h22M4 32h22" stroke="#1d3a2b" stroke-width="1.5"/>
+        <path class="lamellen" d="M4 -26h22M4 -16h22M4 -6h22M4 4h22M4 14h22M4 24h22M4 34h22" stroke="#ffd27a" stroke-width="1.6"/>
       </g>
+      <path class="spalt" d="M0 -37V37" stroke="#ffcf73" stroke-width="1.6"/>
       <text class="nummer" y="-13" font-size="22">${t}</text>
-      <rect x="-42" y="40" width="84" height="9" rx="4" fill="#f7faff"/>
+      <path d="M-43 49 Q-44 40 -34 40 Q-20 36 -6 40 Q8 36 22 40 Q36 37 43 42 Q46 49 40 49Z" fill="#f7faff"/>
     </g>
     <rect class="treffer" x="-48" y="-52" width="96" height="108"/>`,
 
@@ -137,7 +154,10 @@ const ZEICHNEN = {
       <circle class="licht" r="25" fill="url(#fensterlicht)"/>
       <path class="licht" d="M0 -10 l3 7 7 1 -5 5 1.5 7 -6.5 -3.5 -6.5 3.5 1.5 -7 -5 -5 7 -1z" fill="#fff6d0"/>
       <path d="M0 -25V25M-25 0H25" stroke="#f2ede2" stroke-width="3"/>
-      <circle class="deckel" r="25" fill="#294770" stroke="#1b2f4f" stroke-width="1.5"/>
+      <circle class="deckel" r="25" fill="#2f5a45" stroke="#1d3a2b" stroke-width="1.5"/>
+      <g class="lamellen deckel" fill="none" stroke="#ffd27a" stroke-width="1.6">
+        <circle r="24"/><path d="M-17 -8h34M-20 0h40M-17 8h34M-10 16h20M-10 -16h20"/>
+      </g>
       <text class="nummer fenster-nr" y="8" font-size="22">${t}</text>
     </g>
     <circle class="treffer" r="38"/>`,
@@ -161,7 +181,7 @@ const ZEICHNEN = {
       <rect x="-4" y="-20" width="8" height="5" rx="1.5" fill="#d9b24a"/>
       <circle r="16" fill="${o.farbe}"/>
       <circle r="16" fill="url(#kugelglanz)"/>
-      <text class="nummer" y="5" font-size="14">${t}</text>
+      <text class="nummer${o.hell ? ' hell' : ''}" y="5" font-size="14">${t}</text>
     </g>
     <circle class="treffer" r="21"/>`,
 
@@ -175,7 +195,9 @@ const ZEICHNEN = {
       </g>`;
     return `
       <rect class="glow" x="-70" y="-30" width="140" height="180" fill="url(#glow2)"/>
-      <circle r="3" fill="#c9a64a"/>
+      <ellipse cx="1" cy="3" rx="4" ry="2" fill="#000" opacity=".35"/>
+      <circle r="3.6" fill="#9aa0aa"/>
+      <circle cx="-1" cy="-1" r="1.2" fill="#e6e9ee"/>
       <g class="beweg">
         <path d="M0 0 L-26 56 M0 0 L12 66" stroke="#e9e2d0" stroke-width="1.5"/>
         ${schuh(-22, 56)}
@@ -201,9 +223,14 @@ const ZEICHNEN = {
     <g class="beweg">
       <rect x="-52" y="-28" width="104" height="60" rx="4" fill="#b8322c"/>
       <rect x="-57" y="-43" width="114" height="18" rx="4" fill="#cf3f37"/>
-      <rect x="-7" y="-43" width="14" height="75" fill="#f0c454"/>
-      <path d="M0 -43 q-28 -26 -32 -6 q4 11 32 6z M0 -43 q28 -26 32 -6 q-4 11 -32 6z" fill="#f0c454" stroke="#c99a2e" stroke-width="1.5"/>
-      <circle cy="-43" r="6" fill="#e2ad3b"/>
+      <rect x="-52" y="-28" width="104" height="60" rx="4" fill="url(#kaminschatten)" opacity=".35"/>
+      <rect x="-7" y="-43" width="14" height="75" fill="url(#goldband)"/>
+      <rect x="-52" y="-2" width="104" height="10" fill="url(#goldband)"/>
+      <path d="M0 -43 q-30 -30 -36 -6 q4 13 36 6z M0 -43 q30 -30 36 -6 q-4 13 -36 6z" fill="url(#goldband)" stroke="#b88424" stroke-width="1.2"/>
+      <path d="M0 -42 q-8 14 -16 22 M0 -42 q8 14 16 22" stroke="url(#goldband)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cy="-43" r="6.5" fill="url(#goldband)" stroke="#b88424" stroke-width="1"/>
+      <path class="glanz" d="M-22 -58 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#fff"/>
+      <path class="glanz g2" d="M24 -54 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#fff"/>
       <rect x="16" y="0" width="30" height="20" rx="3" fill="#fbf5e6"/>
       <text class="nummer" x="31" y="15" font-size="13" fill="#8f1f1f">${t}</text>
     </g>
@@ -212,7 +239,7 @@ const ZEICHNEN = {
 
 function bauTueren(liste, ziel, extraKlasse) {
   $(ziel).innerHTML = liste.map((o) =>
-    `<g class="tuer ${o.typ} ${extraKlasse}" data-tag="${o.tag}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button">${ZEICHNEN[o.typ](o.tag, o)}</g>`
+    `<g class="tuer ${o.typ} ${extraKlasse}" data-tag="${o.tag}" transform="translate(${o.x} ${o.y})${o.s ? ` scale(${o.s})` : ''}" tabindex="0" role="button">${ZEICHNEN[o.typ](o.tag, o)}</g>`
   ).join('');
 }
 
@@ -227,38 +254,180 @@ function bauDeko() {
   $('#sterne').innerHTML = sterne;
 
   const farben = ['#ff5a5a', '#ffd25a', '#5ad1ff', '#7dff8a'];
-  const birnen = (punkte) => punkte.map(([x, y], i) =>
-    `<circle class="birne" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${farben[i % 4]}" style="animation-delay:${(i * 0.23).toFixed(2)}s"/>`).join('');
+  const warm = ['#ffd98a', '#ffe7b3'];
+  const birnen = (punkte, warmweiss) => punkte.map(([x, y], i) =>
+    `<circle class="birne" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${warmweiss ? 3 : 3.4}" fill="${warmweiss ? warm[i % 2] : farben[i % 4]}" style="animation-delay:${(i * 0.23).toFixed(2)}s"/>`).join('');
+  // Punkte mit gleichem Abstand entlang eines Pfads, inklusive Anfang und Ende
+  const entlang = (pfad, abstand) => {
+    const laenge = pfad.getTotalLength();
+    const n = Math.max(1, Math.round(laenge / abstand));
+    return Array.from({ length: n + 1 }, (_, i) => { const p = pfad.getPointAtLength((laenge * i) / n); return [p.x, p.y]; });
+  };
   const linie = (a, b, n) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * i / (n - 1), a[1] + (b[1] - a[1]) * i / (n - 1)]);
-  $('#lichter').innerHTML = birnen([...linie([40, 380], [194, 228], 10), ...linie([206, 228], [360, 380], 10)]);
-
-  // Lichter am Baum: entlang der Lametta-Bögen
-  const boegen = [[248, 285, 322, 278, 300], [222, 378, 350, 372, 398], [200, 470, 372, 462, 492], [186, 566, 390, 556, 590]];
-  const baum = [];
-  boegen.forEach(([x1, y1, x2, y2, ym], b) => {
-    const n = 4 + b * 2;
-    for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) / n, x = x1 + (x2 - x1) * t;
-      const y = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * ym + t * t * y2;
-      baum.push([x, y]);
-    }
-  });
-  $('#baumlichter').innerHTML = birnen(baum);
-
-  const gir = [];
-  for (let i = 0; i <= 14; i++) {
-    const t = i / 14, x = -30 + 460 * t;
-    const seg = t < 0.5 ? t * 2 : (t - 0.5) * 2;
-    const y = (t < 0.5 ? 64 : 70) * (1 - seg) ** 2 + 2 * (1 - seg) * seg * 110 + (t < 0.5 ? 70 : 64) * seg * seg;
-    gir.push([x, y + 4]);
+  const dachPunkte = [...linie([30, 416], [194, 266], 10), ...linie([206, 266], [370, 416], 10)];
+  $('#lichter').innerHTML = birnen(dachPunkte);
+  // Draht zwischen den Birnen, leicht durchhängend
+  let draht = `M${dachPunkte[0][0]} ${dachPunkte[0][1]}`;
+  for (let i = 1; i < dachPunkte.length; i++) {
+    const [ax, ay] = dachPunkte[i - 1], [bx, by] = dachPunkte[i];
+    draht += ` Q${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2 + 4).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`;
   }
-  $('#girlandenlichter').innerHTML = birnen(gir);
+  $('#lichterdraht').setAttribute('d', draht);
+
+  // Lichter in der Türgirlande
+  $('#tuerlichter').innerHTML = birnen(entlang($('#vordachpfad'), 14));
+
+  // Lichterkette und Perlenkette um den Baum: Enden liegen innerhalb der Silhouette,
+  // links etwas höher als rechts, damit es aussieht, als würde sie sich um den Baum wickeln
+  const GIRLANDEN = [[282, 33, 296], [374, 48, 390], [464, 58, 480], [558, 61, 574]];
+  const bx = 301;
+  $('#baumlametta').innerHTML = GIRLANDEN.map(([y, hb, mitte]) =>
+    `<path d="M${bx - hb} ${y - 4} Q${bx} ${2 * mitte - y} ${bx + hb} ${y + 4}"/>`).join('');
+  const baum = [];
+  document.querySelectorAll('#baumlametta path').forEach((p) => baum.push(...entlang(p, 13)));
+  $('#baumlichter').innerHTML = birnen(baum, true);
+
+  $('#girlandenlichter').innerHTML = birnen(entlang($('#girlandenpfad'), 13), true);
+
+  // Schneedecke auf dem Dach mit weich hängender Unterkante
+  const rs = zufall(11);
+  const kante = (p, q, n) => {
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const d = [(q[0] - p[0]) / len, (q[1] - p[1]) / len], senk = [d[1], -d[0]];
+    let s = '';
+    for (let i = 1; i <= n; i++) {
+      const a = [p[0] + (q[0] - p[0]) * (i - 1) / n, p[1] + (q[1] - p[1]) * (i - 1) / n];
+      const b = [p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n];
+      const beule = 2.5 + rs() * 5;
+      const c = [(a[0] + b[0]) / 2 + senk[0] * beule * 2, (a[1] + b[1]) / 2 + senk[1] * beule * 2];
+      s += ` Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+    }
+    return s;
+  };
+  $('#dachschnee-form').setAttribute('d',
+    'M12 410 Q6 400 18 396 L195 236 Q200 231 205 236 L382 396 Q394 400 388 410 L378 414' +
+    kante([378, 414], [200, 260], 10) + kante([200, 260], [22, 414], 10) + ' Q14 416 12 410Z');
+
+  // Senkrechte Holzbretter an Wand und Giebel
+  let bretter = '';
+  for (let x = 64; x < 340; x += 12) {
+    const yOben = Math.max(398, 272 + Math.abs(x - 200) * (128 / 144));
+    if (Math.abs(x - 200) < 144) bretter += `M${x} ${(272 + Math.abs(x - 200) * (128 / 144)).toFixed(1)} V398 `;
+    bretter += `M${x} ${yOben.toFixed(1)} V668 `;
+  }
+  $('#bretter').innerHTML = `<path d="${bretter}"/>`;
+
+  // Glitzer im Schnee
+  const rg = zufall(5);
+  let glitzer = '';
+  for (let i = 0; i < 26; i++) {
+    const x = -60 + rg() * 520, y = 696 + rg() * 110;
+    glitzer += `<circle class="stern-punkt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + rg() * 0.8).toFixed(2)}" fill="#fff" style="animation-delay:${(-rg() * 3).toFixed(2)}s;animation-duration:${(1.5 + rg() * 2.5).toFixed(2)}s"/>`;
+  }
+  $('#glitzer').innerHTML = glitzer;
+
+  // Drinnen: Dielen in Perspektive
+  let dielen = '';
+  const fx = 200, fy = 430;
+  for (let xb = -1600; xb <= 2000; xb += 70) {
+    const x0 = fx + (xb - fx) * (652 - fy) / (1400 - fy);
+    dielen += `M${x0.toFixed(1)} 652 L${xb} 1400 `;
+  }
+  [668, 692, 724, 766, 820, 890].forEach((y) => { dielen += `M-2000 ${y} H2400 `; });
+  // Deckenbalken, die zum selben Fluchtpunkt laufen wie die Dielen
+  let balken = '';
+  const k = (232 + 300) / (fy - 232);
+  for (let x = -260; x <= 660; x += 74) {
+    const xo = x + (x - fx) * k, b0 = 7, b1 = 7 * (1 + k);
+    balken += `<path d="M${x - b0} 232 L${x + b0} 232 L${(xo + b1).toFixed(1)} -300 L${(xo - b1).toFixed(1)} -300Z" fill="#55331c"/>`;
+    balken += `<path d="M${x - b0} 232 L${(xo - b1).toFixed(1)} -300" stroke="#7a4e2c" stroke-width="1.5"/>`;
+    balken += `<path d="M${x + b0} 232 L${(xo + b1).toFixed(1)} -300" stroke="#1c0f08" stroke-width="1.5"/>`;
+  }
+  $('#balken').innerHTML = balken;
+  $('#dielen').innerHTML = `<path d="${dielen}" stroke="#1c0f07" stroke-width="1.2" opacity=".55" fill="none"/>`;
+
+  // Drinnen: Tannenbaum mit Zweigspitzen und Nadeln
+  const rb = zufall(3);
+  const cx = 301;
+  const ebenen = [[400, 660, 114], [320, 540, 100], [240, 430, 76], [175, 330, 54]];
+  let baumSvg = '';
+  ebenen.forEach(([oben, unten, hb]) => {
+    const rand = (seite) => {
+      let s = '';
+      const k = 4;
+      for (let i = 1; i <= k; i++) {
+        const t = i / k;
+        const x = cx + seite * hb * t, y = oben + (unten - oben) * t;
+        if (i < k) s += ` L${x.toFixed(1)} ${y.toFixed(1)} L${(x - seite * 9).toFixed(1)} ${(y + 2).toFixed(1)}`;
+        else s += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      return s;
+    };
+    const links = rand(-1).split(' L').filter(Boolean).reverse().map((p) => 'L' + p).join(' ');
+    let unterkante = '';
+    const n = Math.round((2 * hb) / 17);
+    for (let i = 1; i <= n; i++) {
+      const xa = cx + hb - (2 * hb) * (i - 1) / n, xe = cx + hb - (2 * hb) * i / n;
+      unterkante += ` Q${((xa + xe) / 2).toFixed(1)} ${(unten + 9 + rb() * 5).toFixed(1)} ${xe.toFixed(1)} ${(unten - 3).toFixed(1)}`;
+    }
+    baumSvg += `<path d="M${cx} ${oben}${rand(1)}${unterkante} ${links} Z" fill="url(#baumgruen)"/>`;
+    // Nadelstriche
+    let nadeln = '';
+    for (let i = 0; i < 26; i++) {
+      const t = 0.15 + rb() * 0.8, y = oben + (unten - oben) * t;
+      const breite = hb * t * 0.85, x = cx + (rb() * 2 - 1) * breite;
+      nadeln += `M${x.toFixed(1)} ${y.toFixed(1)} l${(x < cx ? -6 : 6)} 5 `;
+    }
+    baumSvg += `<path d="${nadeln}" stroke="#4f9a6c" stroke-width="1.4" stroke-linecap="round" opacity=".35" fill="none"/>`;
+  });
+  $('#baum').innerHTML = baumSvg;
+
+  // Drinnen: Lichter an der Kamingirlande
+  $('#simslichter').innerHTML = birnen(entlang($('#simspfad'), 15), true);
+
+  // Drinnen: Schneeflocken vor dem Fenster
+  const rf = zufall(9);
+  let flocken = '';
+  for (let i = 0; i < 18; i++) {
+    flocken += `<circle class="flocke" cx="${(156 + rf() * 68).toFixed(1)}" cy="${(278 + rf() * 20).toFixed(1)}" r="${(0.8 + rf() * 1.2).toFixed(2)}" style="animation-delay:${(-rf() * 8).toFixed(2)}s;animation-duration:${(5 + rf() * 4).toFixed(2)}s"/>`;
+  }
+  $('#fensterflocken').innerHTML = flocken;
 }
 
 /* =========================================================
    Zustand anzeigen
    ========================================================= */
 let szene = 'draussen';
+
+// Das Haus wächst mit: je mehr Türchen offen sind, desto mehr Lichter und Deko
+function zeigeFortschritt() {
+  const anzahl = [...offen].filter((t) => t <= heute).length;
+  document.querySelectorAll('.fortschritt[data-ab]').forEach((e) => e.classList.toggle('da', anzahl >= +e.dataset.ab));
+  ['#lichter', '#tuerlichter', '#baumlichter', '#girlandenlichter', '#simslichter'].forEach((sel) => {
+    const birnen = document.querySelectorAll(`${sel} .birne`);
+    // Ein paar brennen schon am Anfang, am 24. alle
+    const an = Math.ceil((birnen.length * (anzahl + 1)) / 25);
+    // Gleichmäßig verteilt einschalten statt von links nach rechts (11 ist zu allen Längen teilerfremd)
+    birnen.forEach((b, i) => b.classList.toggle('aus', ((i * 11) % birnen.length) >= an));
+  });
+
+  // Tag vor der Ankunft: Flugzeug am Himmel. Ab der Ankunft: zwei Paar Schuhe vor der Tür
+  $('#flugzeug').style.display = heute === 18 ? '' : 'none';
+  $('#schuhe').style.display = heute >= 19 ? '' : 'none';
+
+  // Bilderrahmen zeigt das zuletzt geöffnete Foto
+  const rahmen = speicher.lesen('advent-rahmen', null);
+  const bild = $('#rahmenbild');
+  if (rahmen && rahmen.src && rahmen.tag <= heute) {
+    bild.setAttribute('href', rahmen.src);
+    $('#rahmenherz').style.display = 'none';
+    $('#bilderrahmen').classList.add('hat-bild');
+  } else {
+    bild.removeAttribute('href');
+    $('#rahmenherz').style.display = '';
+    $('#bilderrahmen').classList.remove('hat-bild');
+  }
+}
 
 function aktualisiere() {
   document.querySelectorAll('.tuer[data-tag]').forEach((e) => {
@@ -276,6 +445,7 @@ function aktualisiere() {
   haustuer.classList.toggle('bereit', heute >= 6);
   haustuer.setAttribute('aria-label', heute >= 6 ? 'Haustür – hineingehen' : 'Haustür (öffnet sich an Nikolaus)');
   $('#stern').classList.toggle('leuchtet', heute >= 24);
+  zeigeFortschritt();
 
   const tage = (n) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`;
   $('#countdown').textContent =
@@ -384,6 +554,11 @@ document.addEventListener('click', (ev) => {
   const tuer = ev.target.closest('.tuer[data-tag]');
   if (tuer) return tuerGeklickt(tuer);
   if (ev.target.closest('#haustuer')) return reingehen();
+  const rahmen = ev.target.closest('#bilderrahmen.hat-bild');
+  if (rahmen) {
+    const r = speicher.lesen('advent-rahmen', null);
+    if (r && r.tag <= heute) zeigeInhalt(r.tag, rahmen);
+  }
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && !$('#modal').hidden) return schliesseModal();
@@ -504,6 +679,13 @@ async function zeigeInhalt(tag, ausloeser) {
   }
   const { daten, basis } = ergebnis;
   const ctx = { tag, basis, schluessel: `${tag}` };
+  // Erstes Foto des Tages landet im Bilderrahmen im Wohnzimmer (nur wenn es das neueste ist)
+  const foto = (daten.bloecke || []).find((b) => b.typ === 'bild' && b.src);
+  const bisher = speicher.lesen('advent-rahmen', null);
+  if (foto && (!bisher || bisher.tag <= tag)) {
+    speicher.schreiben('advent-rahmen', { tag, src: pfad(foto.src, ctx) });
+    zeigeFortschritt();
+  }
   modalInhalt.replaceChildren(
     el('header', { class: 'm-kopf' },
       el('h2', { id: 'm-titel', text: daten.titel || '' })),
@@ -787,16 +969,22 @@ function starteSchnee() {
     const anzahl = Math.round((b * h) / (wenig ? 30000 : 7000));
     flocken = Array.from({ length: anzahl }, () => neu(true));
   };
-  const neu = (irgendwo) => ({
-    x: Math.random() * b, y: irgendwo ? Math.random() * h : -10,
-    r: 0.8 + Math.random() * 2.4, v: 0.3 + Math.random() * 0.9,
-    p: Math.random() * Math.PI * 2, a: 0.4 + Math.random() * 0.6,
-  });
+  // Ein paar große, nahe Flocken davor geben der Szene Tiefe
+  const neu = (irgendwo) => {
+    const nah = Math.random() < 0.08;
+    return {
+      x: Math.random() * b, y: irgendwo ? Math.random() * h : -10,
+      r: nah ? 3.5 + Math.random() * 3 : 0.6 + Math.random() * 2.2,
+      v: nah ? 1.1 + Math.random() * 0.8 : 0.3 + Math.random() * 0.8,
+      p: Math.random() * Math.PI * 2,
+      a: nah ? 0.25 + Math.random() * 0.25 : 0.4 + Math.random() * 0.6,
+    };
+  };
   const schritt = () => {
     if (szene === 'draussen' && !document.hidden) {
       ctx.clearRect(0, 0, b, h);
       for (const f of flocken) {
-        f.y += f.v * (1 + f.r * 0.25);
+        f.y += f.v * (1 + Math.min(f.r, 3) * 0.25);
         f.p += 0.01;
         f.x += Math.sin(f.p) * 0.35;
         if (f.y > h + 5) Object.assign(f, neu(false));
